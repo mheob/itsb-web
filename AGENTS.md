@@ -80,3 +80,29 @@ Global design tokens are CSS custom properties in `src/styles/global.css` (`--pr
 ## Code Style
 
 Formatting and linting are configured in `vite.config.ts` from the shared `@mheob/oxfmt-config` and `@mheob/oxlint-config`. Oxfmt enforces tabs, single quotes, a 100-character line width and semicolons, and sorts imports and `package.json`. It does not format `.astro` and `.svelte` files; editors use the Astro and Svelte extensions for them. Oxlint also lints the script blocks of `.astro` and `.svelte` files and runs type-aware rules. Errors (e.g. missing explicit return types) fail `vp check`. Warnings do not, but the code has none, so fix new ones instead of adding to a backlog. Type-aware rules only run on `.ts` files. Side-effect imports are allowed only for `.css` files. File names are kebab-case, except components and layouts, which use PascalCase. Import from `src/` with the `@/` alias. Commit messages use conventional prefixes (`feat:`, `fix:`, `docs:`, `style:`, `refactor:`, `chore:`).
+
+## Issues and Pull Requests
+
+Every pull request needs an issue that exists before the PR. If there is none, create it first; if you are unsure whether to create one, ask the maintainer. A brainstorming, a design spec or a plan that yields a sensible unit of work gets an issue too, without waiting to be asked. Write issues in English.
+
+Issues of all the owner's projects are tracked on one GitHub project board (https://github.com/users/mheob/projects/4, columns Todo, In Progress, Done). Move an issue to "In Progress" when work on it starts. The merged pull request that closes it moves it to "Done".
+
+### Labels
+
+Every issue gets the labels that fit it. `epic`, `decision`, `ops`, `accessibility`, `documentation`, `bug` and `enhancement` are shared with the `wegweiser` repository, so keep their names and meanings in line with it. The others are specific to this site.
+
+| Label           | Use for                                                                       |
+| --------------- | ----------------------------------------------------------------------------- |
+| `epic`          | Parent issue that groups the work of one theme; its tickets are sub-issues    |
+| `enhancement`   | New feature or improvement                                                    |
+| `bug`           | Something is broken                                                           |
+| `documentation` | Docs and agent rules only                                                     |
+| `accessibility` | Barrier affecting people with disabilities                                    |
+| `frontend`      | Part of the frontend (pages, components, styles)                              |
+| `backend`       | Part of the backend (the contact function in `src/pages/api`)                 |
+| `ops`           | Owner step outside the code (accounts, DNS, dashboard settings); assign owner |
+| `decision`      | Open decision the owner has to make                                           |
+| `deps 📦`       | Dependency work done by hand                                                  |
+| `security`      | Security fix or hardening                                                     |
+
+Renovate and the other bots set `bot 🤖`, `dependencies`, `javascript` and `major ⚠️` on their own; do not use them by hand. Add a label when it helps to filter or plan and no existing one fits, and create it in this repository first. If it is useful in every project, add it to the table here and in the other repositories, so the sets stay equal. Keep an epic's tickets as its sub-issues and give the epic start and due dates on the board, so it shows in the roadmap view.
