@@ -2,5 +2,13 @@
 # Ignores for findings that no version within the dependents' ranges fixes. Each entry expires
 # so it gets reviewed again.
 version: v1.25.1
-ignore: {}
+ignore:
+  SNYK-JS-FFLATE-23401432:
+    - '*':
+        reason: Every fflate release from 0.4.5 on is affected, including the latest 0.8.4. It is only used at build time, by @iconify/tools through astro-icon, on SVG files from this repository.
+        expires: 2027-01-07T00:00:00.000Z
+  SNYK-JS-PICOMATCH-23050693:
+    - '*':
+        reason: Every picomatch release is affected, including the latest 4.0.7. It is only used at build time, to match file paths of this repository.
+        expires: 2027-01-07T00:00:00.000Z
 patch: {}
