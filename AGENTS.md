@@ -1,10 +1,10 @@
 # AGENTS.md
 
-This file provides guidance to coding agents (Claude Code, Codex and others) when working with code in this repository. `CLAUDE.md` only imports it, so edit this file.
+Guidance for coding agents (Claude Code, Codex and others). `CLAUDE.md` only imports this file, so edit it here. Details per area are in `docs/agents/`, see [Further reading](#further-reading).
 
-## Project Overview
+## Project
 
-Single-page portfolio/business website for Alexander Böhm (ITS Böhm), bilingual (EN/DE). Astro 7 + Svelte 5 + TypeScript 6 (strict) on Node 26, pnpm 12 as package manager, Vite+ (Oxfmt, Oxlint) for format/lint, deployed to Vercel (auto-deploy on merge to `main`).
+Single-page portfolio/business website for Alexander Böhm (ITS Böhm), bilingual (EN/DE). Astro 7 + Svelte 5 + TypeScript 6 (strict) on Node 26, pnpm 12, Vite+ (Oxfmt, Oxlint), deployed to Vercel (auto-deploy on merge to `main`).
 
 ## Commands
 
@@ -20,9 +20,9 @@ pnpm exec vp check      # Oxfmt check, Oxlint and type check of .ts files, write
 pnpm exec vp toolchain  # Versions of the tools the installed Vite+ bundles (Vite, Oxlint, Oxfmt, tsrs)
 ```
 
-- Install with `pnpm install`, not `vp install`. Use the pnpm scripts for dev and build: `vp dev` and `vp build` start plain Vite, which finds no `index.html`. `vp test` fails, there are no tests.
+- Install with `pnpm install`, not `vp install`. Use the pnpm scripts for dev and build: `vp dev` and `vp build` start plain Vite, which finds no `index.html`. `vp test` fails, there are no test files.
 - `pnpm lint` also applies the fixes of warning-level rules. They can narrow DOM types (`getElementById` becomes `querySelector`), so run `pnpm check` afterwards.
-- There is no test suite. CI runs `cve`, `check`, `vp check` and `build` on every push and PR. Run the same locally before committing. `pnpm cve` also runs as a `pre-push` hook (skip with `--no-hooks` or `VP_GIT_HOOKS=0`).
+- CI runs `cve`, `check`, `vp check` and `build` on every push and PR. Run the same locally before committing. `pnpm cve` also runs as a `pre-push` hook (skip with `--no-hooks` or `VP_GIT_HOOKS=0`).
 
 ## Architecture
 
@@ -50,7 +50,7 @@ English is the default locale without a URL prefix; German lives under `/de/`.
 
 ## Code Style
 
-Formatting and linting are configured in `vite.config.ts` from the shared `@mheob/oxfmt-config` and `@mheob/oxlint-config`. Oxfmt enforces tabs, single quotes, a 100-character line width and semicolons, and sorts imports and `package.json`. It does not format `.astro` and `.svelte` files; editors use the Astro and Svelte extensions for them. Oxlint also lints the script blocks of `.astro` and `.svelte` files and runs type-aware rules. Errors (e.g. missing explicit return types) fail `vp check`. Warnings do not, but the code has none, so fix new ones instead of adding to a backlog. Type-aware rules only run on `.ts` files. Side-effect imports are allowed only for `.css` files. File names are kebab-case, except components and layouts, which use PascalCase. Import from `src/` with the `@/` alias. Commit messages use conventional prefixes (`feat:`, `fix:`, `docs:`, `style:`, `refactor:`, `chore:`).
+Oxfmt and Oxlint (configured in `vite.config.ts`) enforce formatting and most rules, but they do not format `.astro` and `.svelte` files. Fix new lint warnings instead of adding to a backlog. Import from `src/` with the `@/` alias. File names are kebab-case, except components and layouts, which use PascalCase. Commit messages use conventional prefixes (`feat:`, `fix:`, `docs:`, `style:`, `refactor:`, `chore:`).
 
 ## Further reading
 
