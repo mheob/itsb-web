@@ -20,11 +20,9 @@ pnpm exec vp check      # Oxfmt check, Oxlint and type check of .ts files, write
 pnpm exec vp toolchain  # Versions of the tools the installed Vite+ bundles (Vite, Oxlint, Oxfmt, tsrs)
 ```
 
-Vite+ (`vite-plus`) provides formatting, linting and the type check of `.ts` files only. Node comes from `.node-version` and pnpm from `packageManager`. Locally, Vite+'s managed environment picks up both (`vp env current` shows the result); CI reads them through `setup-node` and `pnpm/action-setup`. Install packages with `pnpm install`, not `vp install`. `vp <name>` runs a built-in command and `vp run <name>` runs a `package.json` script; scripts cannot override built-ins. Astro runs its own dev server and build, so use the scripts (`pnpm dev`, `pnpm build`, or `vp run dev` / `vp run build`). The built-ins `vp dev` and `vp build` start plain Vite, which finds no `index.html`. `vp test` fails because there are no test files. `pnpm lint` also applies the fixes of warning-level rules (e.g. `sort-keys`, `unicorn/prefer-classlist-toggle`). These fixes can narrow DOM types (`getElementById` becomes `querySelector`), so run `pnpm check` afterwards. The Vite+ docs are in `node_modules/vite-plus/docs` and at https://viteplus.dev/guide/.
-
-There is no test suite. CI (`.github/workflows/check.yml`, Node version from `.node-version`) runs `cve`, `check`, `vp check` and `build` on every push and PR. Run the same locally before committing. Pull requests also get checks from Snyk, SonarCloud, Socket and Vercel (preview deployment). `cve-lite` only reports advisories known to OSV and the npm registry; Snyk's PR check uses its own database and can report more. Snyk findings without a fixed version are ignored in `.snyk`, each with a reason and an expiry date. Review them again when they expire.
-
-`pnpm cve` also runs as a `pre-push` hook through Vite+'s hook dispatcher. The hook script is `.vite-hooks/pre-push`. On `pnpm install`, the `prepare` script (`vp config --no-agent`) writes the generated shims to `.vite-hooks/_` (ignored) and points `core.hooksPath` there, so Git no longer reads `.git/hooks`. Without a `.git` directory, as in Vercel builds, it skips this step. `--no-agent` keeps it from writing its generic notes into this file. `vp hooks status` shows the state. `but push` and `but pr new` run the hook. Skip it with `--no-hooks` or `VP_GIT_HOOKS=0`. GitButler installs no hooks of its own since 0.23.0; the `pre-commit` and `post-checkout` hooks that older versions left in `.git/hooks` no longer run.
+- Install with `pnpm install`, not `vp install`. Use the pnpm scripts for dev and build: `vp dev` and `vp build` start plain Vite, which finds no `index.html`. `vp test` fails, there are no tests.
+- `pnpm lint` also applies the fixes of warning-level rules. They can narrow DOM types (`getElementById` becomes `querySelector`), so run `pnpm check` afterwards.
+- There is no test suite. CI runs `cve`, `check`, `vp check` and `build` on every push and PR. Run the same locally before committing. `pnpm cve` also runs as a `pre-push` hook (skip with `--no-hooks` or `VP_GIT_HOOKS=0`).
 
 ## Architecture
 
@@ -71,6 +69,7 @@ Formatting and linting are configured in `vite.config.ts` from the shared `@mheo
 
 ## Further reading
 
+- Read [docs/agents/tooling.md](docs/agents/tooling.md) when you touch the formatter, the linter, `vite.config.ts`, the CI workflow, the git hooks or `.snyk`.
 - Read [docs/agents/dependencies.md](docs/agents/dependencies.md) when you touch `package.json`, `pnpm-workspace.yaml`, `vercel.json`, the Vite+ version or a Renovate PR. Decisions behind it are in [docs/decisions/](docs/decisions/).
 
 ## Issues and Pull Requests
