@@ -28,18 +28,11 @@ pnpm exec vp toolchain  # Versions of the tools the installed Vite+ bundles (Vit
 
 ### Rendering
 
-`astro.config.ts` sets `output: 'static'` with the Vercel adapter. Everything is prerendered except `src/pages/api/contact.ts`, which opts out via `export const prerender = false` and runs as a Vercel function. `site` is built from `PUBLIC_VERCEL_PROJECT_PRODUCTION_URL` (loaded with Vite's `loadEnv`), so sitemap, canonical and Open Graph URLs depend on it. `trailingSlash: 'never'` gives every page one URL: Vercel redirects `/imprint/` to `/imprint`, and internal links, the sitemap and the canonical URL in `Head.astro` all use the form without the slash.
-
-The home page is a stack of section components (`Hero`, `About`, `Services`, `Stats`, `Testimonials`, `Faq`, `ContactSection`, `Footer`) inside `MainLayout`. `src/pages/index.astro` and `src/pages/de/index.astro` compose the same sections separately, so adding or reordering a section means editing both, plus the link and the `sections` list in `MainNavigation.astro`.
-
-Page metadata lives in `src/components/Head.astro`. Pages pass `title`, `description` and `noindex` to `MainLayout`, which forwards them to `Head`; pages without props get the home page defaults. `Head` also emits the canonical link, the `hreflang` alternates (found with `getLocalizedPath`, with English as `x-default`) and, on the two home pages only, the JSON-LD from `StructuredData.astro`. `StructuredData` reads name, contact details, services, FAQ and social profiles from `src/data/`. The postal address is repeated there from the imprint pages, so keep both in sync.
-
-`src/pages/robots.txt.ts` and `src/pages/llms.txt.ts` are prerendered endpoints. `robots.txt` allows every crawler, including AI crawlers, on purpose, so the site can be cited in AI answers. `llms.txt` (https://llmstxt.org/) summarizes the site in Markdown and is built from the same `src/data/` files.
-
-`Head.astro` enables Astro's `<ClientRouter />`, so internal links swap the page content instead of reloading. Two rules follow from that:
-
-- **Component scripts:** do their DOM setup inside `document.addEventListener('astro:page-load', …)`. Bundled scripts run only once, and elements queried at module level are gone after the first swap. Register `window` listeners once at module level, and look up elements inside the handler.
-- **Section links on the home page:** must be plain `#section` anchors. The German home page is served at `/de/`, so a link to `/de#section` counts as a different path and triggers a full swap instead of scrolling. Compare paths without the trailing slash.
+- Static output. Only `src/pages/api/contact.ts` is not prerendered. `trailingSlash: 'never'`: internal links, the sitemap and the canonical URL use the form without the slash.
+- The two home pages `src/pages/index.astro` and `src/pages/de/index.astro` compose the sections separately. Adding or reordering a section means editing both, plus the link and the `sections` list in `MainNavigation.astro`.
+- The postal address is in the imprint pages and in `StructuredData.astro`. Keep both in sync.
+- `robots.txt` allows every crawler, including AI crawlers, on purpose. Do not restrict it.
+- `<ClientRouter />` swaps pages without a reload. Component scripts do their DOM setup inside `document.addEventListener('astro:page-load', …)` and register `window` listeners once at module level. Section links on the home page are plain `#section` anchors, never `/de#section`.
 
 ### Internationalization
 
@@ -70,6 +63,7 @@ Formatting and linting are configured in `vite.config.ts` from the shared `@mheo
 ## Further reading
 
 - Read [docs/agents/tooling.md](docs/agents/tooling.md) when you touch the formatter, the linter, `vite.config.ts`, the CI workflow, the git hooks or `.snyk`.
+- Read [docs/agents/rendering-and-seo.md](docs/agents/rendering-and-seo.md) when you touch `astro.config.ts`, `Head.astro`, `StructuredData.astro`, the home pages, `robots.txt.ts`, `llms.txt.ts` or a component script.
 - Read [docs/agents/dependencies.md](docs/agents/dependencies.md) when you touch `package.json`, `pnpm-workspace.yaml`, `vercel.json`, the Vite+ version or a Renovate PR. Decisions behind it are in [docs/decisions/](docs/decisions/).
 
 ## Issues and Pull Requests
