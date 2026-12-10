@@ -11,4 +11,12 @@ ignore:
     - '*':
         reason: Every picomatch release is affected, including the latest 4.0.7. It is only used at build time, to match file paths of this repository.
         expires: 2027-01-07T00:00:00.000Z
+  SNYK-JS-DIFF-24169313:
+    - '*':
+        reason: No release is fixed yet, the fix is only on the master branch. The flaw is in applyPatches(), which this repository never calls. astro only uses diffWords in its `astro add` command.
+        expires: 2027-01-10T00:00:00.000Z
+  SNYK-JS-NODEFETCH-23982455:
+    - '*':
+        reason: No fixed version exists for node-fetch 2.x. It is only used at build time, through @vercel/nft and node-pre-gyp. Exploiting it needs an attacker-influenced redirect and manually set Authorization or Cookie headers.
+        expires: 2027-01-10T00:00:00.000Z
 patch: {}
