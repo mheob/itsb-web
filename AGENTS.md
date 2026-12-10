@@ -43,17 +43,10 @@ English is the default locale without a URL prefix; German lives under `/de/`.
 - Legal pages have different slugs per locale. Link with `getLocalizedRoute` / `getAbsoluteLocalizedRoute` and register new pages in `src/utils/routes.ts`; `astro:i18n` helpers do not know these slugs.
 - The client-side language redirect redirects only the English home page (and a stored choice). Do not add other browser-language redirects: crawlers would never reach the German pages. The `localStorage['preferred-language']` key is repeated in `MainLayout.astro`, `LanguageSelector.astro` and `src/utils/storage.ts`; keep them in sync.
 
-### Contact form
+### Contact form and environment
 
-`ContactForm.svelte` (hydrated with `client:load`) posts `FormData` to `/api/contact`. The endpoint validates it with the shared Zod schema in `src/types/contact-form.ts` and sends mail through Resend. The sender and recipient addresses are hardcoded in the endpoint. Resend reports API errors in its result instead of throwing, so the endpoint checks `error` and answers 500. On a 400 the form marks each field listed in `issues.properties` with its own localized message; any other failure shows the error state on the submit button. Requires `RESEND_API_KEY`, which is typed in `src/env.d.ts` like any other key read through `import.meta.env`.
-
-### Environment variables
-
-Local values come from the Vercel project's development environment: `vercel env pull .env.local --environment=development`, with the repo linked through `vercel link`. The pull overwrites `.env.local` completely, so local overrides belong in `.env.development.local`. There is no `.env`, and `.env.example` lists the required keys.
-
-### Styling
-
-Global design tokens are CSS custom properties in `src/styles/global.css` (`--primary`, `--background`, layout widths, transition durations). Components use scoped `<style>` blocks with native CSS nesting.
+- Resend reports API errors in its result instead of throwing, so `src/pages/api/contact.ts` checks `error` and answers 500. It needs `RESEND_API_KEY`, typed in `src/env.d.ts`.
+- Local env values: `vercel env pull .env.local --environment=development`. The pull overwrites `.env.local`, so local overrides go in `.env.development.local`. `.env.example` lists the keys.
 
 ## Code Style
 
@@ -64,6 +57,7 @@ Formatting and linting are configured in `vite.config.ts` from the shared `@mheo
 - Read [docs/agents/tooling.md](docs/agents/tooling.md) when you touch the formatter, the linter, `vite.config.ts`, the CI workflow, the git hooks or `.snyk`.
 - Read [docs/agents/rendering-and-seo.md](docs/agents/rendering-and-seo.md) when you touch `astro.config.ts`, `Head.astro`, `StructuredData.astro`, the home pages, `robots.txt.ts`, `llms.txt.ts` or a component script.
 - Read [docs/agents/i18n.md](docs/agents/i18n.md) when you add a page, a string or list content, or touch `src/utils/routes.ts`, `MainLayout.astro` or `LanguageSelector.astro`.
+- Read [docs/agents/contact-form.md](docs/agents/contact-form.md) when you touch `ContactForm.svelte`, `src/pages/api/contact.ts`, its schema or an environment variable.
 - Read [docs/agents/dependencies.md](docs/agents/dependencies.md) when you touch `package.json`, `pnpm-workspace.yaml`, `vercel.json`, the Vite+ version or a Renovate PR. Decisions behind it are in [docs/decisions/](docs/decisions/).
 
 ## Issues and Pull Requests
