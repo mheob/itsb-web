@@ -1,0 +1,14 @@
+version: 2
+
+# Renovate does the version updates (see renovate.json). Dependabot only raises security
+# updates, so `open-pull-requests-limit: 0` switches its version updates off. The labels
+# match the ones Renovate sets, instead of Dependabot's `dependencies` and `javascript`.
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 0
+    labels:
+      - "deps 📦"
+      - "bot 🤖"
