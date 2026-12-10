@@ -36,13 +36,12 @@ pnpm exec vp toolchain  # Versions of the tools the installed Vite+ bundles (Vit
 
 ### Internationalization
 
-English is the default locale without a URL prefix; German lives under `/de/`. Key conventions:
+English is the default locale without a URL prefix; German lives under `/de/`.
 
-- **Locale detection**: there is no prop drilling of `lang` between Astro components. Each `.astro` component derives it itself with `Astro.url.pathname.split('/')[1] === 'de' ? 'de' : 'en'`. Svelte islands cannot read the URL at render time, so they receive `lang` as a prop.
-- **UI strings**: each component defines a local `ui = { en: {...}, de: {...} }` object and calls `useTranslations(ui, lang)` from `src/utils/i18n.ts`. Keys are type-checked via dot notation (nesting is typed up to 4 levels), missing keys fall back to `en`, then to the key itself, and `{placeholder}` interpolation is supported.
-- **List content** (services, stats, testimonials, contact details, social links): lives in `src/data/*.ts` as paired `xxxDataEN` / `xxxDataDE` exports, typed by Zod-inferred types in `src/types/`. Components choose the array by `lang`.
-- **Localized slugs**: legal pages have different slugs per locale (`/imprint` ↔ `/de/impressum`, `/privacy` ↔ `/de/datenschutz`). These mappings live in `src/utils/routes.ts`. Use `getLocalizedRoute` / `getAbsoluteLocalizedRoute` for internal links, and register any new page there, since the language redirect and the `hreflang` links depend on it too. `astro:i18n` helpers like `getAbsoluteLocaleUrl` do not know about these slugs. Legal page content is written directly in each locale's page file, not in `ui` objects.
-- **Auto-redirect**: an inline script in `src/layouts/MainLayout.astro` redirects on the client. An explicit choice in `localStorage['preferred-language']`, which `LanguageSelector.astro` writes when the user switches language, sends every page to its counterpart from `getLocalizedPath`. Without a stored choice, only the English home page redirects to `/de`, and only when `navigator.language` is German. Do not add other browser-language redirects: crawlers render with an English locale and empty storage, so they would never reach the German pages. The key string is repeated in both scripts (and in `src/utils/storage.ts`), so keep them in sync.
+- Each `.astro` component derives `lang` itself with `Astro.url.pathname.split('/')[1] === 'de' ? 'de' : 'en'`. Svelte islands receive `lang` as a prop.
+- UI strings: a local `ui = { en, de }` object per component, read with `useTranslations(ui, lang)`. List content: paired `xxxDataEN` / `xxxDataDE` exports in `src/data/*.ts`.
+- Legal pages have different slugs per locale. Link with `getLocalizedRoute` / `getAbsoluteLocalizedRoute` and register new pages in `src/utils/routes.ts`; `astro:i18n` helpers do not know these slugs.
+- The client-side language redirect redirects only the English home page (and a stored choice). Do not add other browser-language redirects: crawlers would never reach the German pages. The `localStorage['preferred-language']` key is repeated in `MainLayout.astro`, `LanguageSelector.astro` and `src/utils/storage.ts`; keep them in sync.
 
 ### Contact form
 
@@ -64,6 +63,7 @@ Formatting and linting are configured in `vite.config.ts` from the shared `@mheo
 
 - Read [docs/agents/tooling.md](docs/agents/tooling.md) when you touch the formatter, the linter, `vite.config.ts`, the CI workflow, the git hooks or `.snyk`.
 - Read [docs/agents/rendering-and-seo.md](docs/agents/rendering-and-seo.md) when you touch `astro.config.ts`, `Head.astro`, `StructuredData.astro`, the home pages, `robots.txt.ts`, `llms.txt.ts` or a component script.
+- Read [docs/agents/i18n.md](docs/agents/i18n.md) when you add a page, a string or list content, or touch `src/utils/routes.ts`, `MainLayout.astro` or `LanguageSelector.astro`.
 - Read [docs/agents/dependencies.md](docs/agents/dependencies.md) when you touch `package.json`, `pnpm-workspace.yaml`, `vercel.json`, the Vite+ version or a Renovate PR. Decisions behind it are in [docs/decisions/](docs/decisions/).
 
 ## Issues and Pull Requests
