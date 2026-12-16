@@ -15,7 +15,7 @@ pnpm cve      # cve-lite: scan pnpm-lock.yaml against OSV, fails on high/critica
 pnpm lint     # vp lint --fix (Oxlint, applies fixes)
 pnpm format   # vp fmt (Oxfmt, writes files)
 pnpm build    # astro check + astro build (output in dist/)
-pnpm test:e2e # Playwright tests against the production build, run pnpm build first
+pnpm test:e2e # Playwright and axe tests against the production build, run pnpm build first
 pnpm exec vp check      # Oxfmt check, Oxlint and type check of .ts files, writes nothing
 pnpm exec vp toolchain  # Versions of the tools the installed Vite+ bundles (Vite, Oxlint, Oxfmt, tsrs)
 ```
