@@ -8,6 +8,7 @@ const pages = [
 	{ linkName: 'Zum Hauptinhalt springen', name: 'German imprint', path: '/de/impressum' },
 	{ linkName: 'Zum Hauptinhalt springen', name: 'German privacy page', path: '/de/datenschutz' },
 	{ linkName: 'Skip to main content', name: '404 page', path: '/does-not-exist' },
+	{ linkName: 'Zum Hauptinhalt springen', name: 'German 404 page', path: '/de/does-not-exist' },
 ] as const;
 
 const viewports = [
