@@ -39,7 +39,6 @@ const openHome = async (page: Page, base: string): Promise<Locator> => {
 // Lets the 500 ms slide animation finish after the timer fired.
 const advance = async (page: Page, ms: number): Promise<void> => {
 	await page.clock.runFor(ms);
-	await page.waitForTimeout(100);
 	await page.clock.runFor(1000);
 };
 
@@ -109,13 +108,11 @@ for (const { base, lang, name, pause, play } of homePages) {
 			const carousel = await openHome(page, base);
 
 			await page.getByRole('button', { name: /^(?:Next|Nächstes)/u }).click();
-			await page.waitForTimeout(100);
 			await page.clock.runFor(1000);
 
 			expect(await visibleSlide(carousel)).toBe(1);
 
 			await page.getByRole('button', { name: /^(?:Previous|Vorheriges)/u }).click();
-			await page.waitForTimeout(100);
 			await page.clock.runFor(1000);
 
 			expect(await visibleSlide(carousel)).toBe(0);
