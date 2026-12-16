@@ -1,9 +1,20 @@
 ---
 import { Icon } from 'astro-icon/components';
+
+import { useTranslations } from '@/utils/i18n';
+
+const ui = {
+	de: { label: 'Nach oben' },
+	en: { label: 'Back to top' },
+};
+
+const lang = Astro.url.pathname.split('/')[1] === 'de' ? 'de' : 'en';
+
+const t = useTranslations(ui, lang);
 ---
 
-<a class="scroll-top-button" href="#root" id="scroll-top-button">
-	<Icon name="fa7-solid:chevron-up" aria-label="Arrow Top" size="1.2rem" />
+<a class="scroll-top-button" href="#root" id="scroll-top-button" aria-label={t("label")}>
+	<Icon name="fa7-solid:chevron-up" aria-hidden="true" size="1.2rem" />
 </a>
 
 <script>
@@ -28,6 +39,7 @@ import { Icon } from 'astro-icon/components';
 		padding: 0.5rem;
 		background: color-mix(in srgb, var(--black) 70%, transparent);
 		border: 1px solid var(--primary);
+		visibility: hidden;
 		opacity: 0;
 		transition: all var(--transition-duration);
 
@@ -37,6 +49,7 @@ import { Icon } from 'astro-icon/components';
 
 		&.visible {
 			z-index: 988;
+			visibility: visible;
 			opacity: 1;
 		}
 
