@@ -72,7 +72,6 @@ a,
 	&:active,
 	&:focus {
 		color: var(--white);
-		outline: none;
 	}
 }
 

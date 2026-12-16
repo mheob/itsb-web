@@ -622,7 +622,6 @@ async function handleSubmit(event: SubmitEvent): Promise<void> {
 			&:focus {
 				border: 1px solid color-mix(in srgb, var(--black) 10%, transparent);
 				border-bottom: 2px solid var(--primary);
-				outline: none;
 				box-shadow: none;
 			}
 
@@ -672,11 +671,15 @@ async function handleSubmit(event: SubmitEvent): Promise<void> {
 				margin: 0 auto 1rem;
 				background-color: var(--input-bg-static);
 				border-radius: var(--input-radius);
-				outline: none;
 				box-shadow: 0 0 0 3px
 					color-mix(in srgb, var(--input-bg-static), var(--black) 35%);
 				transition: background-color var(--transition-duration) ease;
 				appearance: none;
+
+				/* Clears the 3px ring around the track. */
+				&:focus-visible {
+					outline-offset: 6px;
+				}
 
 				@media (min-width: 700px) {
 					margin: 0.25rem 2rem 0;
