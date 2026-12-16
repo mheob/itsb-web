@@ -15,7 +15,7 @@ const lang = Astro.url.pathname.split('/')[1] === 'de' ? 'de' : 'en';
 		<Icon name={icon} />
 	</div>
 	<div class="content">
-		<h4>{header}</h4>
+		<h3>{header}</h3>
 		<p>{text}</p>
 		<div>
 			<ContactLink
@@ -70,7 +70,7 @@ const lang = Astro.url.pathname.split('/')[1] === 'de' ? 'de' : 'en';
 	}
 
 	.content {
-		h4 {
+		h3 {
 			margin-bottom: 1.25rem;
 			color: var(--primary);
 			font-weight: 500;
