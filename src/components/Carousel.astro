@@ -1,50 +1,213 @@
 ---
+import { Icon } from 'astro-icon/components';
+import { useTranslations } from '@/utils/i18n';
 
+interface Props {
+	label: string;
+}
+
+const { label } = Astro.props;
+
+const ui = {
+	de: {
+		next: 'Nächstes Zitat',
+		pause: 'Zitate anhalten',
+		play: 'Zitate abspielen',
+		previous: 'Vorheriges Zitat',
+		slide: 'Zitat',
+		slideLabel: '{current} von {total}',
+	},
+	en: {
+		next: 'Next testimonial',
+		pause: 'Pause testimonials',
+		play: 'Play testimonials',
+		previous: 'Previous testimonial',
+		slide: 'slide',
+		slideLabel: '{current} of {total}',
+	},
+};
+
+const lang = Astro.url.pathname.split('/')[1] === 'de' ? 'de' : 'en';
+
+const t = useTranslations(ui, lang);
 ---
 
-<div class="embla" id="embla">
-	<div class="embla__container">
-		<slot />
+<section
+	class="embla"
+	id="embla"
+	aria-roledescription="carousel"
+	aria-label={label}
+	data-pause-label={t('pause')}
+	data-play-label={t('play')}
+	data-slide-label={t('slideLabel')}
+	data-slide-role={t('slide')}
+>
+	<div class="embla__viewport">
+		<div class="embla__container">
+			<slot />
+		</div>
 	</div>
-</div>
+
+	<div class="embla__controls">
+		<button type="button" class="embla__button" data-embla-previous aria-label={t('previous')}>
+			<Icon name="fa7-solid:chevron-left" aria-hidden="true" size="1rem" />
+		</button>
+		<button type="button" class="embla__button" data-embla-toggle aria-label={t('pause')}>
+			<Icon class="icon-pause" name="fa7-solid:pause" aria-hidden="true" size="1rem" />
+			<Icon class="icon-play" name="fa7-solid:play" aria-hidden="true" size="1rem" />
+		</button>
+		<button type="button" class="embla__button" data-embla-next aria-label={t('next')}>
+			<Icon name="fa7-solid:chevron-right" aria-hidden="true" size="1rem" />
+		</button>
+	</div>
+</section>
 
 <style>
 	.embla {
-		overflow: hidden;
 		width: 100%;
 		z-index: 6;
 		margin-bottom: 1.5rem;
 		font-style: italic;
 		text-align: center;
 	}
+
+	.embla__viewport {
+		overflow: hidden;
+	}
+
 	.embla__container {
 		display: flex;
 	}
 
-	.embla__slide {
-		flex: 0 0 100%;
-		min-width: 0;
-		cursor: grab !important;
+	.embla__controls {
+		display: flex;
+		gap: 0.75rem;
+		justify-content: center;
+		margin-top: 1rem;
+	}
+
+	.embla__button {
+		display: grid;
+		place-items: center;
+		width: 2.5rem;
+		height: 2.5rem;
+		padding: 0;
+		color: var(--white);
+		background: color-mix(in srgb, var(--black) 70%, transparent);
+		border: 1px solid var(--primary);
+		cursor: pointer;
+		transition: border-color var(--transition-duration-fast);
+
+		&:hover {
+			border-color: var(--white);
+		}
+
+		&:focus-visible {
+			outline: 2px solid var(--white);
+			outline-offset: 2px;
+		}
+
+		svg {
+			display: initial;
+		}
+
+		.icon-play {
+			display: none;
+		}
+
+		&[aria-pressed='true'] {
+			.icon-pause {
+				display: none;
+			}
+
+			.icon-play {
+				display: initial;
+			}
+		}
 	}
 </style>
 
 <script>
-	import EmblaCarousel, {
-		type EmblaCarouselType,
-		type EmblaOptionsType,
-	} from "embla-carousel";
+	import EmblaCarousel, { type EmblaCarouselType } from "embla-carousel";
 	import Autoplay from "embla-carousel-autoplay";
 
-	const options: EmblaOptionsType = { loop: true };
+	const reducedMotion = globalThis.matchMedia("(prefers-reduced-motion: reduce)");
 	let embla: EmblaCarouselType | null = null;
+
+	// Marks every slide as a labelled group, like "1 of 3".
+	const labelSlides = (root: HTMLElement): void => {
+		const slides = [...root.querySelectorAll<HTMLElement>(".embla__slide")];
+		for (const [index, slide] of slides.entries()) {
+			slide.setAttribute("role", "group");
+			slide.setAttribute("aria-roledescription", root.dataset.slideRole ?? "slide");
+			slide.setAttribute(
+				"aria-label",
+				(root.dataset.slideLabel ?? "")
+					.replace("{current}", String(index + 1))
+					.replace("{total}", String(slides.length)),
+			);
+		}
+	};
+
+	interface Controls {
+		api: EmblaCarouselType;
+		autoplay: ReturnType<typeof Autoplay>;
+		root: HTMLElement;
+		toggle: HTMLButtonElement;
+	}
+
+	const bindControls = ({ api, autoplay, root, toggle }: Controls): void => {
+		const container = root.querySelector(".embla__container");
+		const syncToggle = (paused: boolean): void => {
+			toggle.setAttribute("aria-pressed", String(paused));
+			toggle.setAttribute(
+				"aria-label",
+				(paused ? root.dataset.playLabel : root.dataset.pauseLabel) ?? "",
+			);
+			// Slide changes are announced only while the visitor drives them (WAI-ARIA carousel pattern).
+			container?.setAttribute("aria-live", paused ? "polite" : "off");
+		};
+		// The plugin emits "autoplay:stop" before it clears its state, so isPlaying() cannot be read there.
+		api.on("autoplay:play", () => syncToggle(false)).on("autoplay:stop", () => syncToggle(true));
+		syncToggle(!autoplay.isPlaying());
+
+		toggle.addEventListener("click", () => {
+			if (autoplay.isPlaying()) autoplay.stop();
+			else autoplay.play();
+		});
+		root.querySelector("[data-embla-previous]")?.addEventListener("click", () => {
+			autoplay.stop();
+			api.scrollPrev();
+		});
+		root.querySelector("[data-embla-next]")?.addEventListener("click", () => {
+			autoplay.stop();
+			api.scrollNext();
+		});
+	};
 
 	// Runs on the initial load and after every ClientRouter navigation, which replaces the carousel element.
 	document.addEventListener("astro:page-load", () => {
-		const emblaNode = document.querySelector(".embla") as HTMLElement | null;
-		if (!emblaNode) return;
-		embla = EmblaCarousel(emblaNode, options, [
-			Autoplay({ stopOnInteraction: false }),
-		]);
+		const root = document.querySelector<HTMLElement>(".embla");
+		const viewport = root?.querySelector<HTMLElement>(".embla__viewport");
+		const toggle = root?.querySelector<HTMLButtonElement>("[data-embla-toggle]");
+		if (!root || !viewport || !toggle) return;
+
+		labelSlides(root);
+
+		// With reduced motion the carousel starts paused. The button still lets the visitor opt in.
+		// Dragging a slide stops the autoplay for good, only the button starts it again.
+		const autoplay = Autoplay({
+			playOnInit: !reducedMotion.matches,
+			stopOnFocusIn: false,
+			stopOnInteraction: true,
+		});
+		embla = EmblaCarousel(viewport, { loop: true }, [autoplay]);
+		bindControls({ api: embla, autoplay, root, toggle });
+	});
+
+	// Registered once. Switching reduced motion on while the page is open stops a running autoplay.
+	reducedMotion.addEventListener("change", ({ matches }) => {
+		if (matches) embla?.plugins().autoplay?.stop();
 	});
 
 	// Stop the autoplay timer of the outgoing page before it is swapped out.
