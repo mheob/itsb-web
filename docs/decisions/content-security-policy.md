@@ -24,6 +24,6 @@ What the policy still gives: no script, style, image, font, frame or connection 
 
 ## Checking a change
 
-`pnpm preview` does not send the headers from `vercel.json`. To test the policy locally, serve `.vercel/output/static` with a server that adds them, then click through the site with the console open: ClientRouter navigation DE and EN, the language redirect, the vCard dialog, the contact form. On a Vercel preview deployment the Vercel toolbar (`vercel.live`) is blocked by this policy and logs CSP errors there. That is expected, do not widen the policy for it.
+`astro preview` does not support the Vercel adapter, and the static server of the end-to-end tests (`e2e/static-server.ts`) does not send the headers from `vercel.json` either. To test the policy locally, serve `.vercel/output/static` with a server that adds them, then click through the site with the console open: ClientRouter navigation DE and EN, the language redirect, the vCard dialog, the contact form. On a Vercel preview deployment the Vercel toolbar (`vercel.live`) is blocked by this policy and logs CSP errors there. That is expected, do not widen the policy for it.
 
 Related: [rendering and SEO](../agents/rendering-and-seo.md), [language redirect](language-redirect.md).

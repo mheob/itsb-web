@@ -15,14 +15,14 @@ pnpm cve      # cve-lite: scan pnpm-lock.yaml against OSV, fails on high/critica
 pnpm lint     # vp lint --fix (Oxlint, applies fixes)
 pnpm format   # vp fmt (Oxfmt, writes files)
 pnpm build    # astro check + astro build (output in dist/)
-pnpm preview  # Serve the production build locally
+pnpm test:e2e # Playwright tests against the production build, run pnpm build first
 pnpm exec vp check      # Oxfmt check, Oxlint and type check of .ts files, writes nothing
 pnpm exec vp toolchain  # Versions of the tools the installed Vite+ bundles (Vite, Oxlint, Oxfmt, tsrs)
 ```
 
-- Install with `pnpm install`, not `vp install`. Use the pnpm scripts for dev and build: `vp dev` and `vp build` start plain Vite, which finds no `index.html`. `vp test` fails, there are no test files.
+- Install with `pnpm install`, not `vp install`. Use the pnpm scripts for dev and build: `vp dev` and `vp build` start plain Vite, which finds no `index.html`. `vp test` fails, there are no Vitest files: the tests are Playwright tests, run them with `pnpm test:e2e`.
 - `pnpm lint` also applies the fixes of warning-level rules. They can narrow DOM types (`getElementById` becomes `querySelector`), so run `pnpm check` afterwards.
-- CI runs `cve`, `check`, `vp check` and `build` on every push and PR. Run the same locally before committing. `pnpm cve` also runs as a `pre-push` hook (skip with `--no-hooks` or `VP_GIT_HOOKS=0`).
+- CI runs `cve`, `check`, `vp check`, `build` and `test:e2e` on every push and PR. Run the same locally before committing. `pnpm cve` also runs as a `pre-push` hook (skip with `--no-hooks` or `VP_GIT_HOOKS=0`).
 
 ## Architecture
 

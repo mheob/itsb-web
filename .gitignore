@@ -8,6 +8,10 @@ dist/
 # dependencies
 node_modules/
 
+# Playwright output
+test-results/
+playwright-report/
+
 # logs
 *.log
 

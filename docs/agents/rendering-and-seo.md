@@ -10,7 +10,7 @@ Read this when you touch `astro.config.ts`, the response headers in `vercel.json
 
 ## Response headers
 
-`vercel.json` sets Content-Security-Policy, X-Content-Type-Options, Referrer-Policy, Permissions-Policy and Strict-Transport-Security on every route. The CSP allows only the own origin, with `'unsafe-inline'` for scripts and styles, because the built pages carry many build-generated inline scripts. The reasons, the checks and when to revisit are in [content security policy](../decisions/content-security-policy.md). A component or integration that loads anything from another origin, or needs `eval`, fails under this policy: change the CSP in the same pull request. `pnpm preview` does not send these headers.
+`vercel.json` sets Content-Security-Policy, X-Content-Type-Options, Referrer-Policy, Permissions-Policy and Strict-Transport-Security on every route. The CSP allows only the own origin, with `'unsafe-inline'` for scripts and styles, because the built pages carry many build-generated inline scripts. The reasons, the checks and when to revisit are in [content security policy](../decisions/content-security-policy.md). A component or integration that loads anything from another origin, or needs `eval`, fails under this policy: change the CSP in the same pull request. The static server of the end-to-end tests does not send these headers, and `pnpm preview` does not work with the Vercel adapter.
 
 ## Home page
 

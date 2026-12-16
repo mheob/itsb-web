@@ -40,13 +40,13 @@ pnpm build
 
 Runs type checking and builds the production site to `./dist/`.
 
-### Preview
+### End-to-end tests
 
 ```bash
-pnpm preview
+pnpm build && pnpm test:e2e
 ```
 
-Preview the production build locally before deploying.
+Runs the [Playwright](https://playwright.dev) tests in `e2e/` against the production build. Install the browser once with `pnpm exec playwright install chromium`. `pnpm preview` does not work: `astro preview` does not support the Vercel adapter.
 
 ## Project Structure
 

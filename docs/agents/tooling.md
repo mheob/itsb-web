@@ -9,7 +9,7 @@ Read this when you touch the formatter, the linter, `vite.config.ts`, `.github/w
 - Install packages with `pnpm install`, not `vp install`.
 - `vp <name>` runs a built-in command and `vp run <name>` runs a `package.json` script. Scripts cannot override built-ins.
 - Astro runs its own dev server and build, so use the scripts (`pnpm dev`, `pnpm build`, or `vp run dev` / `vp run build`). The built-ins `vp dev` and `vp build` start plain Vite, which finds no `index.html`.
-- `vp test` fails because there are no test files.
+- `vp test` fails because there are no Vitest files. The tests are Playwright tests in `e2e/`, run with `pnpm test:e2e` after `pnpm build`.
 - `pnpm lint` also applies the fixes of warning-level rules (e.g. `sort-keys`, `unicorn/prefer-classlist-toggle`). These fixes can narrow DOM types (`getElementById` becomes `querySelector`), so run `pnpm check` afterwards.
 - The Vite+ docs are in `node_modules/vite-plus/docs` and at https://viteplus.dev/guide/.
 
@@ -23,7 +23,8 @@ Read this when you touch the formatter, the linter, `vite.config.ts`, `.github/w
 
 ## CI
 
-- There is no test suite. CI (`.github/workflows/check.yml`, Node version from `.node-version`) runs `cve`, `check`, `vp check` and `build` on every push and PR. Run the same locally before committing.
+- CI (`.github/workflows/check.yml`, Node version from `.node-version`) runs `cve`, `check`, `vp check`, `build` and `test:e2e` on every push and PR. Run the same locally before committing. A failed run uploads the Playwright report as an artifact (7 days).
+- The Playwright tests in `e2e/` use Chromium only and run against `.vercel/output/static`, served by `e2e/static-server.ts`: `astro preview` does not support the Vercel adapter. The server sends none of the `vercel.json` headers and has no `/api/contact`, so the contact form tests mock it. Test files are named `*.test.ts` (the Vitest lint rule `consistent-test-filename` applies to them too).
 - Pull requests also get checks from Snyk, SonarCloud, Socket and Vercel (preview deployment).
 - `cve-lite` only reports advisories known to OSV and the npm registry. Snyk's PR check uses its own database and can report more. Snyk findings without a fixed version are ignored in `.snyk`, each with a reason and an expiry date. Review them again when they expire.
 
