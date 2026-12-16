@@ -1,12 +1,22 @@
 ---
 import { Icon } from 'astro-icon/components';
 import type { SocialMediaLink } from '@/types/social';
+import { useTranslations } from '@/utils/i18n';
 
 interface Props {
 	links: SocialMediaLink[];
 }
 
 const { links } = Astro.props;
+
+const ui = {
+	de: { newTab: 'öffnet in neuem Tab' },
+	en: { newTab: 'opens in a new tab' },
+};
+
+const lang = Astro.url.pathname.split('/')[1] === 'de' ? 'de' : 'en';
+
+const t = useTranslations(ui, lang);
 ---
 
 <ul class="social">
@@ -16,11 +26,11 @@ const { links } = Astro.props;
 				<li>
 					<a
 						href={href}
-						title={title}
+						aria-label={`${title} (${t('newTab')})`}
 						target="_blank"
 						rel="noopener noreferrer"
 					>
-						<Icon name={icon} />
+						<Icon name={icon} aria-hidden="true" />
 					</a>
 				</li>
 			);

@@ -23,8 +23,16 @@ interface ContactLinkProps extends HTMLAnchorAttributes {
 let { children, header, href, lang, protocol, style, ...props }: ContactLinkProps = $props();
 
 const ui = {
-	de: { ariaLabel: 'Kontaktlink - tippen zum Anzeigen' },
-	en: { ariaLabel: 'Contact link - tap to show' },
+	de: {
+		email: 'E-Mail-Adresse anzeigen',
+		link: 'Link anzeigen',
+		phone: 'Telefonnummer anzeigen',
+	},
+	en: {
+		email: 'Show e-mail address',
+		link: 'Show link',
+		phone: 'Show phone number',
+	},
 };
 
 const t = $derived(useTranslations(ui, lang));
@@ -89,14 +97,21 @@ const handleKeyDown = (event: KeyboardEvent): void => {
 };
 
 const computedHref = $derived(hasInteracted ? createContactLink() : '#');
-const computedAriaLabel = $derived(hasInteracted ? undefined : t('ariaLabel'));
 const computedRole = $derived(hasInteracted ? 'link' : 'button');
 const displayText = $derived(hasInteracted ? hrefText : reverse(hrefText));
+
+// Before the first interaction the link is a button that reveals the value. The text in the DOM is
+// reversed (the style flips it on screen), so the name comes from a visually hidden label in reading
+// order: it says what the button reveals and repeats the value as it looks on screen (WCAG 2.5.3).
+const kind = $derived.by(() => {
+	if (protocol === 'tel:') return 'phone';
+	if (protocol === 'mailto:') return 'email';
+	return 'link';
+});
 </script>
 
 <a
 	{...props}
-	aria-label={computedAriaLabel}
 	href={computedHref}
 	onclick={handleClick}
 	oncontextmenu={handleInteraction}
@@ -109,7 +124,10 @@ const displayText = $derived(hasInteracted ? hrefText : reverse(hrefText));
 >
 	{#if children}
 		{@render children()}
-	{:else}
+	{:else if hasInteracted}
 		{displayText}
+	{:else}
+		<span class="sr-only">{t(kind)}: {hrefText}</span>
+		<span aria-hidden="true">{displayText}</span>
 	{/if}
 </a>

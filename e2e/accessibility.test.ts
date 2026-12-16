@@ -20,7 +20,6 @@ const viewports = [
 // the rule is checked again. Any other rule, and any page not listed above, fails the test.
 const knownViolations: Readonly<Record<string, string>> = {
 	'color-contrast': '#710 (green text) and #711 (decorative section labels)',
-	'label-content-name-mismatch': '#714',
 };
 
 for (const { name: viewport, size } of viewports) {
