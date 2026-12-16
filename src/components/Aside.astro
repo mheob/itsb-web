@@ -5,7 +5,7 @@ import LanguageSelector from './LanguageSelector.astro';
 import MainNavigation from './MainNavigation.astro';
 ---
 
-<aside class="sidebar">
+<aside id="sidebar" class="sidebar">
 	<div>
 		<HeaderLogo />
 		<LanguageSelector />
@@ -29,11 +29,15 @@ import MainNavigation from './MainNavigation.astro';
 		padding: 3rem;
 		padding-left: 3em;
 		background: var(--black);
+		/* Below 700px the closed sidebar is hidden, not only moved off screen: `visibility: hidden` takes its links
+		   out of the tab order and the accessibility tree. The transition keeps it visible until it has slid out. */
+		visibility: hidden;
 		transform: translateX(-270px);
 		transition: var(--transition-duration);
 
 		@media (min-width: 700px) {
 			width: var(--layout-aside-s);
+			visibility: visible;
 			transform: translateX(0);
 		}
 
@@ -50,11 +54,13 @@ import MainNavigation from './MainNavigation.astro';
 			width: var(--layout-aside-xl);
 		}
 
-		.offcanvas & {
+		/* `:global` is required: Astro would otherwise scope `.offcanvas` too, and the body has no scope attribute. */
+		:global(.offcanvas) & {
 			position: fixed;
 			z-index: 899;
 			width: 270px;
 			background: var(--black);
+			visibility: visible;
 			transform: translateX(0);
 		}
 
