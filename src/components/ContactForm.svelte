@@ -1,4 +1,6 @@
 <script lang="ts">
+import { tick } from 'svelte';
+
 import { HONEYPOT_FIELD } from '@/types/contact-form';
 import { useTranslations } from '@/utils/i18n';
 import { phoneRegex } from '@/utils/validation';
@@ -43,6 +45,12 @@ const ui = {
 			},
 			header: 'Bestimmungen zur Nutzung Deiner Daten',
 		},
+		status: {
+			failed: 'Deine Nachricht konnte nicht gesendet werden. Bitte versuche es erneut.',
+			invalid: 'Bitte korrigiere die markierten Felder.',
+			sending: 'Deine Nachricht wird gesendet.',
+			sent: 'Deine Nachricht wurde gesendet.',
+		},
 		submitError: 'Fehler - Erneut versuchen',
 		submitSending: 'Wird gesendet...',
 		submitSent: 'Gesendet!',
@@ -79,6 +87,12 @@ const ui = {
 				},
 			},
 			header: 'Provisions regarding the use of your data',
+		},
+		status: {
+			failed: 'Your message could not be sent. Please try again.',
+			invalid: 'Please correct the marked fields.',
+			sending: 'Sending your message.',
+			sent: 'Your message was sent.',
 		},
 		submitError: 'Error - Try again',
 		submitSending: 'Sending...',
@@ -141,8 +155,13 @@ let submitText = $derived.by(() => {
 });
 let isSubmitting = $state(false);
 
+// Screen reader announcements: `status` is polite (progress, success), `alert` is assertive (errors).
+let statusMessage = $state('');
+let alertMessage = $state('');
+
 // Privacy modal reference
 let privacyModal: HTMLDialogElement | undefined = $state();
+let formElement: HTMLFormElement | undefined = $state();
 
 // Derived: is submit disabled
 let isSubmitDisabled = $derived(!privacy || isSubmitting);
@@ -206,6 +225,28 @@ function validateField(fieldName: keyof typeof validators): boolean {
 	return !error;
 }
 
+// A live region only speaks when its text changes, so it is emptied first to repeat the same message.
+async function announce(kind: 'status' | 'alert', text: string): Promise<void> {
+	statusMessage = '';
+	alertMessage = '';
+	await tick();
+	if (kind === 'status') {
+		statusMessage = text;
+	} else {
+		alertMessage = text;
+	}
+}
+
+function hasError(fieldName: keyof typeof validators): boolean {
+	return touched[fieldName] && Boolean(errors[fieldName]);
+}
+
+// Moves focus to the first invalid field; its error is read as the field's description.
+async function focusFirstInvalidField(): Promise<void> {
+	await tick();
+	formElement?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
+}
+
 function validateForm(): boolean {
 	const fields = ['name', 'email', 'phone', 'message', 'privacy'] as const;
 	let isValid = true;
@@ -220,9 +261,11 @@ function validateForm(): boolean {
 	return isValid;
 }
 
-function handleBlur(fieldName: keyof typeof validators): void {
+async function handleBlur(fieldName: keyof typeof validators): Promise<void> {
 	touched[fieldName] = true;
-	validateField(fieldName);
+	if (!validateField(fieldName)) {
+		await announce('alert', errors[fieldName] ?? '');
+	}
 }
 
 function handleInput(fieldName: keyof typeof validators): void {
@@ -263,11 +306,15 @@ function resetForm(): void {
 	};
 }
 
-function showStatusBriefly(status: 'sent' | 'error'): void {
+async function showStatusBriefly(status: 'sent' | 'error'): Promise<void> {
 	submitStatus = status;
 	setTimeout(() => {
 		submitStatus = 'idle';
 	}, STATUS_RESET_DELAY_MS);
+
+	await (status === 'sent'
+		? announce('status', t('status.sent'))
+		: announce('alert', t('status.failed')));
 }
 
 // Fetches a fresh token. The server signs the time, so a script cannot claim to have waited.
@@ -348,18 +395,31 @@ function showServerErrors({ issues }: ErrorResponse): boolean {
 	return fields.length > 0;
 }
 
+// Tells the visitor that fields need a fix and moves focus to the first one.
+async function reportInvalidFields(): Promise<void> {
+	await announce('alert', t('status.invalid'));
+	await focusFirstInvalidField();
+}
+
+async function startSending(): Promise<void> {
+	isSubmitting = true;
+	submitStatus = 'sending';
+	await announce('status', t('status.sending'));
+}
+
 async function handleResponse(response: Response): Promise<void> {
 	if (response.ok) {
 		resetForm();
-		showStatusBriefly('sent');
+		await showStatusBriefly('sent');
 		return;
 	}
 
 	const result = (await response.json()) as ErrorResponse;
 	if (showServerErrors(result)) {
 		submitStatus = 'idle';
+		await reportInvalidFields();
 	} else {
-		showStatusBriefly('error');
+		await showStatusBriefly('error');
 	}
 }
 
@@ -367,16 +427,16 @@ async function handleSubmit(event: SubmitEvent): Promise<void> {
 	event.preventDefault();
 
 	if (!validateForm()) {
+		await reportInvalidFields();
 		return;
 	}
 
-	isSubmitting = true;
-	submitStatus = 'sending';
+	await startSending();
 
 	try {
 		await handleResponse(await postForm());
 	} catch {
-		showStatusBriefly('error');
+		await showStatusBriefly('error');
 	} finally {
 		isSubmitting = false;
 		// Renew the spent token right away, so a retry after an error does not have to start the wait over.
@@ -385,7 +445,12 @@ async function handleSubmit(event: SubmitEvent): Promise<void> {
 }
 </script>
 
-<form id="contact-form" onsubmit={handleSubmit} onfocusin={handleFocusIn}>
+<form
+	id="contact-form"
+	bind:this={formElement}
+	onsubmit={handleSubmit}
+	onfocusin={handleFocusIn}
+>
 	<div class="hp" aria-hidden="true">
 		<label>
 			Leave this field empty
@@ -399,7 +464,7 @@ async function handleSubmit(event: SubmitEvent): Promise<void> {
 		</label>
 	</div>
 	<label>
-		<div class="sr-only">{t("labels.name")}</div>
+		<div class="sr-only" id="contact-label-name">{t("labels.name")}</div>
 		<input
 			type="text"
 			name="name"
@@ -408,13 +473,17 @@ async function handleSubmit(event: SubmitEvent): Promise<void> {
 			onblur={() => handleBlur("name")}
 			oninput={() => handleInput("name")}
 			class:error={touched.name && errors.name}
+			aria-labelledby="contact-label-name"
+			aria-invalid={hasError("name") ? "true" : undefined}
+			aria-describedby={hasError("name") ? "contact-error-name" : undefined}
+			aria-required="true"
 		/>
 		{#if touched.name && errors.name}
-			<p class="error-message">{errors.name}</p>
+			<p class="error-message" id="contact-error-name">{errors.name}</p>
 		{/if}
 	</label>
 	<label>
-		<div class="sr-only">{t("labels.email")}</div>
+		<div class="sr-only" id="contact-label-email">{t("labels.email")}</div>
 		<input
 			type="email"
 			name="email"
@@ -423,13 +492,17 @@ async function handleSubmit(event: SubmitEvent): Promise<void> {
 			onblur={() => handleBlur("email")}
 			oninput={() => handleInput("email")}
 			class:error={touched.email && errors.email}
+			aria-labelledby="contact-label-email"
+			aria-invalid={hasError("email") ? "true" : undefined}
+			aria-describedby={hasError("email") ? "contact-error-email" : undefined}
+			aria-required="true"
 		/>
 		{#if touched.email && errors.email}
-			<p class="error-message">{errors.email}</p>
+			<p class="error-message" id="contact-error-email">{errors.email}</p>
 		{/if}
 	</label>
 	<label>
-		<div class="sr-only">{t("labels.phone")}</div>
+		<div class="sr-only" id="contact-label-phone">{t("labels.phone")}</div>
 		<input
 			type="tel"
 			name="phone"
@@ -438,13 +511,16 @@ async function handleSubmit(event: SubmitEvent): Promise<void> {
 			onblur={() => handleBlur("phone")}
 			oninput={() => handleInput("phone")}
 			class:error={touched.phone && errors.phone}
+			aria-labelledby="contact-label-phone"
+			aria-invalid={hasError("phone") ? "true" : undefined}
+			aria-describedby={hasError("phone") ? "contact-error-phone" : undefined}
 		/>
 		{#if touched.phone && errors.phone}
-			<p class="error-message">{errors.phone}</p>
+			<p class="error-message" id="contact-error-phone">{errors.phone}</p>
 		{/if}
 	</label>
 	<label>
-		<div class="sr-only">{t("labels.message")}</div>
+		<div class="sr-only" id="contact-label-message">{t("labels.message")}</div>
 		<textarea
 			name="message"
 			placeholder={t("labels.message")}
@@ -453,9 +529,13 @@ async function handleSubmit(event: SubmitEvent): Promise<void> {
 			onblur={() => handleBlur("message")}
 			oninput={() => handleInput("message")}
 			class:error={touched.message && errors.message}
+			aria-labelledby="contact-label-message"
+			aria-invalid={hasError("message") ? "true" : undefined}
+			aria-describedby={hasError("message") ? "contact-error-message" : undefined}
+			aria-required="true"
 		></textarea>
 		{#if touched.message && errors.message}
-			<p class="error-message">{errors.message}</p>
+			<p class="error-message" id="contact-error-message">{errors.message}</p>
 		{/if}
 	</label>
 	<label>
@@ -466,8 +546,12 @@ async function handleSubmit(event: SubmitEvent): Promise<void> {
 				name="privacy"
 				bind:checked={privacy}
 				onchange={() => handleBlur("privacy")}
+				aria-labelledby="contact-label-privacy"
+				aria-invalid={hasError("privacy") ? "true" : undefined}
+				aria-describedby={hasError("privacy") ? "contact-error-privacy" : undefined}
+				aria-required="true"
 			/>
-			<span class="switch__text"
+			<span class="switch__text" id="contact-label-privacy"
 				>{t("labels.privacy.1")}<button
 					class="anchor"
 					type="button"
@@ -476,7 +560,7 @@ async function handleSubmit(event: SubmitEvent): Promise<void> {
 			>
 		</div>
 		{#if touched.privacy && errors.privacy}
-			<p class="error-message">{errors.privacy}</p>
+			<p class="error-message" id="contact-error-privacy">{errors.privacy}</p>
 		{/if}
 		<dialog
 			id="privacy-modal"
@@ -503,6 +587,8 @@ async function handleSubmit(event: SubmitEvent): Promise<void> {
 		disabled={isSubmitDisabled}
 		value={submitText}
 	/>
+	<div class="sr-only" role="status">{statusMessage}</div>
+	<div class="sr-only" role="alert">{alertMessage}</div>
 </form>
 
 <style>

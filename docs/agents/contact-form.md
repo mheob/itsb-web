@@ -7,6 +7,7 @@ Read this when you touch `ContactForm.svelte`, `src/pages/api/contact.ts`, `src/
 - The endpoint validates the posted `FormData` with the shared Zod schema in `src/types/contact-form.ts` and sends mail through Resend. The sender and recipient addresses are hardcoded in the endpoint.
 - Resend reports API errors in its result instead of throwing, so the endpoint checks `error` and answers 500.
 - On a 400 the form marks each field listed in `issues.properties` with its own localized message. Any other failure shows the error state on the submit button.
+- Screen readers: a field with an error gets `aria-invalid` and `aria-describedby` pointing at its `contact-error-<field>` message. The label comes from `aria-labelledby` (`contact-label-<field>`), so the error text is not part of the name. Two always-present `sr-only` regions in the form speak the rest: `role="status"` for sending and sent, `role="alert"` for field errors (on blur), the failed send and the "correct the marked fields" notice, after which focus moves to the first invalid field. `announce()` empties both regions first so a repeated message is spoken again. The strings are in the `status` and `errors` keys of the component's `ui`.
 - Requires `RESEND_API_KEY` and `CONTACT_FORM_SECRET`, which are typed in `src/env.d.ts` like any other key read through `import.meta.env`.
 
 ## Spam protection
