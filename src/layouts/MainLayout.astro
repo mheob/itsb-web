@@ -7,6 +7,7 @@ import type { ComponentProps } from 'astro/types';
 import Head from '@/components/Head.astro';
 import NavigationToggle from '@/components/NavigationToggle.astro';
 import ScrollTopButton from '@/components/ScrollTopButton.astro';
+import SkipLink from '@/components/SkipLink.astro';
 
 import '@/styles/global.css';
 import { getLocalizedPath } from '@/utils/routes';
@@ -44,6 +45,7 @@ const alternatePath = getLocalizedPath(Astro.url.pathname, lang === 'de' ? 'en' 
 	</head>
 	<body>
 		<div id="root">
+			<SkipLink />
 			<NavigationToggle />
 			<slot />
 			<ScrollTopButton />
