@@ -29,14 +29,14 @@ const lang = Astro.url.pathname.split('/')[1] === 'de' ? 'de' : 'en';
 					Phone: <ContactLink
 						protocol="tel:"
 						href="+49 160 8206654"
-						title="Call me"
+						title="Ruf mich an"
 						lang={lang}
 						client:visible
 					/><br />
 					E-mail: <ContactLink
 						protocol="mailto:"
 						href="mail@alex-boehm.dev"
-						title="Send me an email"
+						title="Schreib mir eine E-Mail"
 						lang={lang}
 						client:visible
 					/>
