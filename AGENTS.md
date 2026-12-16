@@ -31,6 +31,7 @@ pnpm exec vp toolchain  # Versions of the tools the installed Vite+ bundles (Vit
 - Static output. Only `src/pages/api/contact.ts` is not prerendered. `trailingSlash: 'never'`: internal links, the sitemap and the canonical URL use the form without the slash.
 - The two home pages `src/pages/index.astro` and `src/pages/de/index.astro` compose the sections separately. Adding or reordering a section means editing both, plus the link and the `sections` list in `MainNavigation.astro`.
 - The postal address is in the imprint pages and in `StructuredData.astro`. Keep both in sync.
+- `vercel.json` sets the security headers, including a Content Security Policy that allows only the own origin. Anything loaded from another origin needs a CSP change in the same PR.
 - `robots.txt` allows every crawler, including AI crawlers, on purpose. Do not restrict it.
 - `<ClientRouter />` swaps pages without a reload. Component scripts do their DOM setup inside `document.addEventListener('astro:page-load', …)` and register `window` listeners once at module level. Section links on the home page are plain `#section` anchors, never `/de#section`.
 
@@ -55,7 +56,7 @@ Oxfmt and Oxlint (configured in `vite.config.ts`) enforce formatting and most ru
 ## Further reading
 
 - Read [docs/agents/tooling.md](docs/agents/tooling.md) when you touch the formatter, the linter, `vite.config.ts`, the CI workflow, the git hooks or `.snyk`.
-- Read [docs/agents/rendering-and-seo.md](docs/agents/rendering-and-seo.md) when you touch `astro.config.ts`, `Head.astro`, `StructuredData.astro`, the home pages, `robots.txt.ts`, `llms.txt.ts` or a component script.
+- Read [docs/agents/rendering-and-seo.md](docs/agents/rendering-and-seo.md) when you touch `astro.config.ts`, the response headers in `vercel.json`, `Head.astro`, `StructuredData.astro`, the home pages, `robots.txt.ts`, `llms.txt.ts` or a component script.
 - Read [docs/agents/i18n.md](docs/agents/i18n.md) when you add a page, a string or list content, or touch `src/utils/routes.ts`, `MainLayout.astro` or `LanguageSelector.astro`.
 - Read [docs/agents/contact-form.md](docs/agents/contact-form.md) when you touch `ContactForm.svelte`, `src/pages/api/contact.ts`, its schema or an environment variable.
 - Read [docs/agents/dependencies.md](docs/agents/dependencies.md) when you touch `package.json`, `pnpm-workspace.yaml`, `vercel.json`, the Vite+ version or a Renovate PR. Decisions behind it are in [docs/decisions/](docs/decisions/).
