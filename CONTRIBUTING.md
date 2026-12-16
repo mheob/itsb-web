@@ -118,7 +118,7 @@ The tests in `e2e/` use [Playwright](https://playwright.dev) with Chromium and r
 2. Build the site: `pnpm build`
 3. Run the tests: `pnpm test:e2e`
 
-`e2e/accessibility.test.ts` runs [axe-core](https://github.com/dequelabs/axe-core) (WCAG 2.0 to 2.2 level A and AA) on every page in both languages, at 1280 and 375 px width, and fails on a violation. Rules that still fail have an entry in `knownViolations` with the issue that fixes them. Remove the entry in the pull request that closes the issue, so the rule is checked again. A new page needs an entry in `pages`. axe finds only part of the problems, the rest needs a manual check.
+`e2e/accessibility.test.ts` runs [axe-core](https://github.com/dequelabs/axe-core) (WCAG 2.0 to 2.2 level A and AA) on every page in both languages, at 1280 and 375 px width, and fails on a violation. Rules that still fail have an entry in `knownViolations` with the issue that fixes them (the map is empty today). Remove the entry in the pull request that closes the issue, so the rule is checked again. A new page needs an entry in `pages`. axe finds only part of the problems, the rest needs a manual check.
 
 `e2e/static-server.ts` serves `.vercel/output/static` with clean URLs and `404.html`, like Vercel, but without its redirects and headers. It has no `/api/contact`, so the contact form tests mock the API. Name test files `*.test.ts`. A test for a fixed bug should fail when the bug comes back: check that by undoing the fix once.
 

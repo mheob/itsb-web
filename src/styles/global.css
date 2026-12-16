@@ -3,7 +3,7 @@
 :root {
 	--black: hsl(0, 0%, 0%);
 	--white: hsl(0, 0%, 100%);
-	--primary: hsl(115, 58%, 34%);
+	--primary: hsl(115, 58%, 36%);
 	--background: hsl(0, 0%, 5%);
 	--background-dark: hsl(0, 0%, 3%);
 	--danger: hsl(0, 100%, 37%);
