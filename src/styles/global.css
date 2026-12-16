@@ -7,6 +7,7 @@
 	--background: hsl(0, 0%, 5%);
 	--background-dark: hsl(0, 0%, 3%);
 	--danger: hsl(0, 100%, 37%);
+	--focus: var(--white);
 
 	--font-familie: 'Geist Sans', sans-serif;
 
@@ -39,6 +40,12 @@ body {
 	@media (min-width: 900px) {
 		font-size: 0.9375rem;
 	}
+}
+
+/* One focus indicator for every focusable element: 3:1 against the dark page, WCAG 2.4.7 and 1.4.11. */
+:focus-visible {
+	outline: 2px solid var(--focus);
+	outline-offset: 2px;
 }
 
 ::-webkit-scrollbar {
@@ -194,7 +201,6 @@ h6 {
 	&:hover,
 	&:active,
 	&:focus {
-		outline: none;
 		box-shadow: none;
 	}
 }
