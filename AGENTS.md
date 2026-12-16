@@ -30,6 +30,7 @@ pnpm exec vp toolchain  # Versions of the tools the installed Vite+ bundles (Vit
 
 - Static output. Only `src/pages/api/contact.ts` is not prerendered. `trailingSlash: 'never'`: internal links, the sitemap and the canonical URL use the form without the slash.
 - The two home pages `src/pages/index.astro` and `src/pages/de/index.astro` compose the sections separately. Adding or reordering a section means editing both, plus the link and the `sections` list in `MainNavigation.astro`.
+- Missing `/de/...` URLs get the German 404 page: `src/pages/de/404.astro` plus the integration `src/integrations/german-not-found.ts`, which must stay after the Vercel adapter in `astro.config.ts`.
 - The postal address is in the imprint pages and in `StructuredData.astro`. Keep both in sync.
 - `vercel.json` sets the security headers, including a Content Security Policy that allows only the own origin. Anything loaded from another origin needs a CSP change in the same PR.
 - `robots.txt` allows every crawler, including AI crawlers, on purpose. Do not restrict it.

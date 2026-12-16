@@ -9,6 +9,7 @@ const pages = [
 	{ name: 'German imprint', path: '/de/impressum' },
 	{ name: 'German privacy page', path: '/de/datenschutz' },
 	{ name: '404 page', path: '/does-not-exist' },
+	{ name: 'German 404 page', path: '/de/does-not-exist' },
 ] as const;
 
 const viewports = [

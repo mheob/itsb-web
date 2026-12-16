@@ -8,6 +8,10 @@ Read this when you touch `astro.config.ts`, the response headers in `vercel.json
 - `site` is built from `PUBLIC_VERCEL_PROJECT_PRODUCTION_URL` (loaded with Vite's `loadEnv`), so sitemap, canonical and Open Graph URLs depend on it.
 - `trailingSlash: 'never'` gives every page one URL: Vercel redirects `/imprint/` to `/imprint`, and internal links, the sitemap and the canonical URL in `Head.astro` all use the form without the slash.
 
+## 404 pages
+
+Vercel serves one `404.html` for every unknown path, and the Vercel adapter routes all of them there. `src/pages/404.astro` is the English page. `src/pages/de/404.astro` renders the same page (the language comes from the URL), and `src/integrations/german-not-found.ts` serves it for every missing `/de/...` URL: after the build it adds a route with status 404 before the adapter's catch-all in `.vercel/output/config.json` and moves the page from `de/404/index.html` to `de/404.html`, so `/de/404` is not a page of its own. The integration must stay after the adapter in `astro.config.ts`, and it fails the build when the adapter wrote no 404 route. `e2e/not-found.test.ts` covers both languages.
+
 ## Response headers
 
 `vercel.json` sets Content-Security-Policy, X-Content-Type-Options, Referrer-Policy, Permissions-Policy and Strict-Transport-Security on every route. The CSP allows only the own origin, with `'unsafe-inline'` for scripts and styles, because the built pages carry many build-generated inline scripts. The reasons, the checks and when to revisit are in [content security policy](../decisions/content-security-policy.md). A component or integration that loads anything from another origin, or needs `eval`, fails under this policy: change the CSP in the same pull request. The static server of the end-to-end tests does not send these headers, and `pnpm preview` does not work with the Vercel adapter.

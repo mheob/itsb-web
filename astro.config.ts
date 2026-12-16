@@ -5,6 +5,8 @@ import icon from 'astro-icon';
 import { defineConfig } from 'astro/config';
 import { loadEnv } from 'vite';
 
+import germanNotFound from './src/integrations/german-not-found.ts';
+
 const nodeEnv = process.env.NODE_ENV ?? 'development';
 const env = loadEnv(nodeEnv, process.cwd(), '');
 
@@ -36,6 +38,7 @@ export default defineConfig({
 				},
 			},
 		}),
+		germanNotFound(),
 	],
 	output: 'static',
 	prefetch: { prefetchAll: true },
