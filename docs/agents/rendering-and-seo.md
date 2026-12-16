@@ -1,12 +1,16 @@
 # Rendering, metadata and client routing
 
-Read this when you touch `astro.config.ts`, `Head.astro`, `StructuredData.astro`, `MainNavigation.astro`, the home pages, `robots.txt.ts`, `llms.txt.ts` or a component script.
+Read this when you touch `astro.config.ts`, the response headers in `vercel.json`, `Head.astro`, `StructuredData.astro`, `MainNavigation.astro`, the home pages, `robots.txt.ts`, `llms.txt.ts` or a component script.
 
 ## Rendering
 
 - `astro.config.ts` sets `output: 'static'` with the Vercel adapter. Everything is prerendered except `src/pages/api/contact.ts`, which opts out via `export const prerender = false` and runs as a Vercel function.
 - `site` is built from `PUBLIC_VERCEL_PROJECT_PRODUCTION_URL` (loaded with Vite's `loadEnv`), so sitemap, canonical and Open Graph URLs depend on it.
 - `trailingSlash: 'never'` gives every page one URL: Vercel redirects `/imprint/` to `/imprint`, and internal links, the sitemap and the canonical URL in `Head.astro` all use the form without the slash.
+
+## Response headers
+
+`vercel.json` sets Content-Security-Policy, X-Content-Type-Options, Referrer-Policy, Permissions-Policy and Strict-Transport-Security on every route. The CSP allows only the own origin, with `'unsafe-inline'` for scripts and styles, because the built pages carry many build-generated inline scripts. The reasons, the checks and when to revisit are in [content security policy](../decisions/content-security-policy.md). A component or integration that loads anything from another origin, or needs `eval`, fails under this policy: change the CSP in the same pull request. `pnpm preview` does not send these headers.
 
 ## Home page
 
