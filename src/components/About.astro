@@ -59,7 +59,7 @@ const serviceContactData = lang === 'en' ? serviceContactDataEN : serviceContact
 			/>
 			<div class="content">
 				<section class="description">
-					<h4 set:html={t("description.heading")} />
+					<h3 set:html={t("description.heading")} />
 					<p>{t("description.content.1")}</p>
 					<p>{t("description.content.2")}</p>
 				</section>
@@ -154,7 +154,11 @@ const serviceContactData = lang === 'en' ? serviceContactDataEN : serviceContact
 				padding: 0 1rem;
 
 				.description {
-					h4 strong {
+					h3 {
+						font-size: 1.125rem;
+					}
+
+					h3 strong {
 						text-shadow: var(--primary) 0 0 7px;
 					}
 
