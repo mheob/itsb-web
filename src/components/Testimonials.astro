@@ -12,6 +12,7 @@ const ui = {
 			mainText: 'Was Kunden über meine Arbeit sagen',
 			smallText: 'Kundenstimmen',
 		},
+		carouselLabel: 'Kundenstimmen',
 	},
 	en: {
 		SectionHeader: {
@@ -19,6 +20,7 @@ const ui = {
 			mainText: 'What customers say about my work',
 			smallText: 'Customer testimonials',
 		},
+		carouselLabel: 'Customer testimonials',
 	},
 };
 
@@ -38,7 +40,7 @@ const testimonialData = lang === 'en' ? testimonialDataEN : testimonialDataDE;
 		bgText={t("SectionHeader.bgText")}
 	/>
 
-	<Carousel>
+	<Carousel label={t("carouselLabel")}>
 		{
 			testimonialData.map(({ quote, name, company, image }) => (
 				<Testimonial
