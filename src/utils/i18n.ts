@@ -53,8 +53,8 @@ function interpolate(
  * it will fall back to the English ('en') translation, and finally to the key itself.
  *
  * @template T - The type of the translations object.
- * @param ui Translations object mapping locale codes to translation key/value pairs (can be nested).
- * @param lang Current locale ('en' | 'de').
+ * @param ui - Translations object mapping locale codes to translation key/value pairs (can be nested).
+ * @param lang - Current locale ('en' | 'de').
  * @returns A translation function that accepts a dot-notation key and optional interpolation values.
  *
  * @example

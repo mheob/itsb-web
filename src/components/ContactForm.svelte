@@ -1,4 +1,5 @@
 <script lang="ts">
+import { HONEYPOT_FIELD } from '@/types/contact-form';
 import { useTranslations } from '@/utils/i18n';
 import { phoneRegex } from '@/utils/validation';
 
@@ -94,6 +95,12 @@ let email = $state('');
 let phone = $state('');
 let message = $state('');
 let privacy = $state(false);
+// Hidden honeypot input: only bots fill it.
+let honeypot = $state('');
+
+// Signed timestamp from the server, the proof of how long the form has been open.
+let formToken: string | null = null;
+let tokenRequest: Promise<void> | null = null;
 
 // Error messages
 let errors = $state<Record<string, string | null>>({
@@ -263,15 +270,63 @@ function showStatusBriefly(status: 'sent' | 'error'): void {
 	}, STATUS_RESET_DELAY_MS);
 }
 
-function postForm(): Promise<Response> {
+// Fetches a fresh token. The server signs the time, so a script cannot claim to have waited.
+async function loadFormToken(): Promise<void> {
+	try {
+		const response = await fetch('/api/contact');
+		if (!response.ok) {
+			throw new Error('Could not get a form token');
+		}
+		formToken = ((await response.json()) as { token: string }).token;
+	} finally {
+		tokenRequest = null;
+	}
+}
+
+// Fetches the token unless a request is already running.
+function requestFormToken(): Promise<void> {
+	tokenRequest ??= loadFormToken();
+	return tokenRequest;
+}
+
+// Fetches a token ahead of the next submit. A failure is handled again on submit.
+async function prefetchFormToken(): Promise<void> {
+	try {
+		await requestFormToken();
+	} catch {
+		formToken = null;
+	}
+}
+
+// The timer starts once the visitor first touches the form.
+async function handleFocusIn(): Promise<void> {
+	if (formToken === null) {
+		await prefetchFormToken();
+	}
+}
+
+function buildFormData(token: string): FormData {
 	const formData = new FormData();
+	formData.append(HONEYPOT_FIELD, honeypot);
+	formData.append('formToken', token);
 	formData.append('name', name);
 	formData.append('email', email);
 	formData.append('phone', phone);
 	formData.append('message', message);
+	return formData;
+}
+
+async function postForm(): Promise<Response> {
+	if (formToken === null) {
+		await requestFormToken();
+	}
+
+	const body = buildFormData(formToken ?? '');
+	// A token is good for one try: the next submit has to wait out the minimum time again.
+	formToken = null;
 
 	return fetch('/api/contact', {
-		body: formData,
+		body,
 		method: 'POST',
 	});
 }
@@ -324,11 +379,25 @@ async function handleSubmit(event: SubmitEvent): Promise<void> {
 		showStatusBriefly('error');
 	} finally {
 		isSubmitting = false;
+		// Renew the spent token right away, so a retry after an error does not have to start the wait over.
+		await prefetchFormToken();
 	}
 }
 </script>
 
-<form id="contact-form" onsubmit={handleSubmit}>
+<form id="contact-form" onsubmit={handleSubmit} onfocusin={handleFocusIn}>
+	<div class="hp" aria-hidden="true">
+		<label>
+			Leave this field empty
+			<input
+				type="text"
+				name={HONEYPOT_FIELD}
+				tabindex="-1"
+				autocomplete="off"
+				bind:value={honeypot}
+			/>
+		</label>
+	</div>
 	<label>
 		<div class="sr-only">{t("labels.name")}</div>
 		<input
@@ -563,6 +632,14 @@ async function handleSubmit(event: SubmitEvent): Promise<void> {
 			.switch__text {
 				margin-bottom: 1rem;
 			}
+		}
+
+		.hp {
+			position: absolute;
+			left: -10000px;
+			width: 1px;
+			height: 1px;
+			overflow: hidden;
 		}
 
 		input[type="submit"] {
