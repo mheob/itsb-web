@@ -1,0 +1,58 @@
+---
+import { useTranslations } from '@/utils/i18n';
+
+const ui = {
+	de: { label: 'Zum Hauptinhalt springen' },
+	en: { label: 'Skip to main content' },
+};
+
+const lang = Astro.url.pathname.split('/')[1] === 'de' ? 'de' : 'en';
+const t = useTranslations(ui, lang);
+---
+
+<a class="skip-link" href="#main">{t('label')}</a>
+
+<script>
+	// Runs on the initial load and after every ClientRouter navigation, which replaces the link and the main element.
+	// Without a script the plain `#main` anchor still scrolls to the content. The script also moves focus there, so the
+	// next Tab continues inside the content: a fragment jump alone only moves the focus start point in some browsers.
+	document.addEventListener('astro:page-load', () => {
+		document.querySelector('.skip-link')?.addEventListener('click', (event) => {
+			const main = document.querySelector<HTMLElement>('main#main');
+
+			if (!main) {
+				return;
+			}
+
+			event.preventDefault();
+			main.tabIndex = -1;
+			main.focus();
+		});
+	});
+</script>
+
+<style>
+	.skip-link {
+		position: fixed;
+		top: 0.5rem;
+		left: 0.5rem;
+		z-index: 1000;
+		padding: 0.75rem 1.25rem;
+		font-weight: 700;
+		color: var(--black);
+		background-color: var(--primary);
+		outline: 2px solid var(--white);
+		outline-offset: 2px;
+		transform: translateY(calc(-100% - 1rem));
+
+		&:focus {
+			color: var(--black);
+			transform: none;
+		}
+	}
+
+	/* The main element only takes focus from the skip link, so it needs no focus ring. */
+	:global(main#main:focus) {
+		outline: none;
+	}
+</style>

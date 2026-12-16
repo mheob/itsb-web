@@ -8,9 +8,9 @@ interface Props {
 const { mainText, smallText, bgText } = Astro.props;
 ---
 
-<header class="section-header">
-	<h5>{smallText}</h5>
-	<h6>{bgText}</h6>
+{/* The faint background word is decoration: `::before` draws it from `data-bg-text` with empty alternative text, so it is neither a heading nor text for assistive technology. */}
+<header class="section-header" data-bg-text={bgText}>
+	<p class="label">{smallText}</p>
 	<h2>{mainText}</h2>
 </header>
 
@@ -26,16 +26,19 @@ const { mainText, smallText, bgText } = Astro.props;
 			padding: 0 1rem;
 		}
 
-		h5 {
+		.label {
 			margin-bottom: 1rem;
 			color: color-mix(in srgb, var(--white) 50%, transparent);
 			font-weight: 500;
 			font-size: 0.625rem;
+			line-height: 1.4;
 			letter-spacing: 5px;
 			text-transform: uppercase;
 		}
 
-		h6 {
+		&::before {
+			content: attr(data-bg-text);
+			content: attr(data-bg-text) / '';
 			position: absolute;
 			top: -3rem;
 			right: 0;

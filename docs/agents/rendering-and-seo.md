@@ -16,6 +16,10 @@ Read this when you touch `astro.config.ts`, the response headers in `vercel.json
 
 `src/pages/index.astro` and `src/pages/de/index.astro` compose the same sections separately inside `MainLayout`. Adding or reordering a section means editing both, plus the link and the `sections` list in `MainNavigation.astro`.
 
+## Skip link
+
+`MainLayout.astro` renders `SkipLink.astro` as the first focusable element. It targets `main#main`, so every page, including the legal pages and the 404 page, must wrap its content in `<main id="main">`. The component script gives the element `tabindex="-1"` and focuses it on click.
+
 ## Metadata and structured data
 
 - The `hreflang` alternates in `Head.astro` are found with `getLocalizedPath`, with English as `x-default`. The JSON-LD from `StructuredData.astro` is emitted on the two home pages only.
