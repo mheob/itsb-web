@@ -15,6 +15,16 @@ export default defineConfig({
 				rules: { 'unicorn/filename-case': ['warn', { case: 'pascalCase' }] },
 			},
 			{
+				// Playwright's `Page` cannot be made readonly.
+				files: ['e2e/**'],
+				rules: { 'typescript/prefer-readonly-parameter-types': 'off' },
+			},
+			{
+				// A test helper for the end-to-end tests, not shipped; sync file access keeps it simple.
+				files: ['e2e/static-server.ts'],
+				rules: { 'node/no-sync': 'off' },
+			},
+			{
 				// Config files run in Node and read the environment.
 				files: ['*.config.ts'],
 				rules: { 'node/no-process-env': 'off' },
