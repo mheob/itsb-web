@@ -18,9 +18,7 @@ const viewports = [
 
 // Rules that fail today, each with the issue that fixes it. Remove an entry when its issue is done, so
 // the rule is checked again. Any other rule, and any page not listed above, fails the test.
-const knownViolations: Readonly<Record<string, string>> = {
-	'color-contrast': '#710',
-};
+const knownViolations: Readonly<Record<string, string>> = {};
 
 for (const { name: viewport, size } of viewports) {
 	test.describe(`accessibility on ${viewport}`, () => {
