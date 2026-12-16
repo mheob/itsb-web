@@ -45,7 +45,7 @@ English is the default locale without a URL prefix; German lives under `/de/`.
 
 ### Contact form and environment
 
-- Resend reports API errors in its result instead of throwing, so `src/pages/api/contact.ts` checks `error` and answers 500. It needs `RESEND_API_KEY`, typed in `src/env.d.ts`.
+- Resend reports API errors in its result instead of throwing, so `src/pages/api/contact.ts` checks `error` and answers 500. It needs `RESEND_API_KEY` and `CONTACT_FORM_SECRET`, typed in `src/env.d.ts`. Spam protection (honeypot and a signed fill time token) is described in `docs/agents/contact-form.md`.
 - Local env values: `vercel env pull .env.local --environment=development`. The pull overwrites `.env.local`, so local overrides go in `.env.development.local`. `.env.example` lists the keys.
 
 ## Code Style
