@@ -3,7 +3,11 @@ import { baseConfig } from '@mheob/oxlint-config';
 import { defineConfig } from 'vite-plus';
 
 export default defineConfig({
-	fmt: { ...fmtBaseConfig },
+	fmt: {
+		...fmtBaseConfig,
+		// Oxfmt formats these since Vite+ 1.11 and 1.12. Left out until they are reformatted in one go.
+		ignorePatterns: ['**/*.astro', '**/*.svelte'],
+	},
 	lint: {
 		extends: [baseConfig],
 		jsPlugins: [{ name: 'vite-plus', specifier: 'vite-plus/oxlint-plugin' }],
