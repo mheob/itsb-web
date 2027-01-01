@@ -16,7 +16,7 @@ Read this when you touch the formatter, the linter, `vite.config.ts`, `.github/w
 ## Format and lint
 
 - Formatting and linting are configured in `vite.config.ts` from the shared `@mheob/oxfmt-config` and `@mheob/oxlint-config`.
-- Oxfmt does not format `.astro` and `.svelte` files; editors use the Astro and Svelte extensions for them.
+- Oxfmt can format `.astro` (since Vite+ 1.11) and `.svelte` files (since Vite+ 1.12), but `fmt.ignorePatterns` in `vite.config.ts` leaves them out until they are reformatted in one go; editors use the Astro and Svelte extensions for them.
 - Oxlint also lints the script blocks of `.astro` and `.svelte` files and runs type-aware rules. Type-aware rules only run on `.ts` files.
 - Errors (e.g. missing explicit return types) fail `vp check`. Warnings do not, but the code has none, so fix new ones instead of adding to a backlog.
 - Side-effect imports are allowed only for `.css` files.
