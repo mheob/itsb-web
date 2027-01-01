@@ -19,4 +19,12 @@ ignore:
     - '*':
         reason: No fixed version exists for node-fetch 2.x. It is only used at build time, through @vercel/nft and node-pre-gyp. Exploiting it needs an attacker-influenced redirect and manually set Authorization or Cookie headers.
         expires: 2027-01-10T00:00:00.000Z
+  SNYK-JS-CSSSELECT-24785834:
+    - '*':
+        reason: No release is fixed yet, 7.0.0 is the latest. It is only used at build time, by svgo through astro and astro-icon, on SVG files from this repository.
+        expires: 2027-02-01T00:00:00.000Z
+  SNYK-JS-CSSSELECT-24789174:
+    - '*':
+        reason: No release is fixed yet, 7.0.0 is the latest. It is only used at build time, by svgo through astro and astro-icon, on SVG files from this repository.
+        expires: 2027-02-01T00:00:00.000Z
 patch: {}
